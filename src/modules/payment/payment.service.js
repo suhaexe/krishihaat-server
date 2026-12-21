@@ -164,7 +164,6 @@ export async function handlePaymentSuccess(payload) {
   } catch (err) {
     console.error('[SSLCommerz validation]', err.message);
   }
-  // No answer is not the same as "invalid": leave the order pending
   if (!validation?.status) {
     return successUrl('pending');
   }

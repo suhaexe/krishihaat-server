@@ -38,7 +38,6 @@ export function getAuth() {
     },
     socialProviders,
     hooks: {
-      // Password rule: at least 6 characters, one uppercase and one lowercase letter
       before: createAuthMiddleware(async (ctx) => {
         const fields = {
           '/sign-up/email': 'password',
@@ -99,7 +98,6 @@ export function getAuth() {
     databaseHooks: {
       user: {
         update: {
-          // Nobody can change their own role through Better Auth
           before: async (data) => {
             if (data.role !== undefined) {
               throw new APIError('FORBIDDEN', { message: 'Role cannot be changed' });

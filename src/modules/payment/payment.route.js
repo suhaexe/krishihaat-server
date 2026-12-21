@@ -15,7 +15,7 @@ import {
 
 const router = Router();
 
-// SSLCommerz server-to-server/form POST callbacks (NO verifyToken)
+// SSLCommerz server-to-server/form POST callbacks
 router.post('/payment/success', paymentSuccess);
 router.post('/payment/fail', paymentFail);
 router.post('/payment/cancel', paymentCancel);

@@ -33,7 +33,6 @@ const corsMiddleware = cors({
     allowedHeaders: ['Content-Type', 'Authorization'],
 });
 
-// SSLCommerz posts to these from its own origin, so the CORS allow-list must not apply
 const gatewayCallback = /^\/api\/payment\/(success|fail|cancel|ipn)\/?$/i;
 app.use((req, res, next) =>
   gatewayCallback.test(req.path) ? next() : corsMiddleware(req, res, next)
