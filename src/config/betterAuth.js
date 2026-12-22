@@ -1,8 +1,8 @@
-import mongoose from 'mongoose';
-import { betterAuth } from 'better-auth';
-import { mongodbAdapter } from 'better-auth/adapters/mongodb';
-import { APIError, createAuthMiddleware } from 'better-auth/api';
-import { env } from './env.js';
+import mongoose from "mongoose";
+import { betterAuth } from "better-auth";
+import { mongodbAdapter } from "better-auth/adapters/mongodb";
+import { APIError, createAuthMiddleware } from "better-auth/api";
+import { env } from "./env.js";
 
 let authInstance = null;
 
@@ -15,7 +15,7 @@ export function getAuth() {
   const db = client.db();
 
   const trustedOrigins = env.clientUrl
-    .split(',')
+    .split(",")
     .map((origin) => origin.trim())
     .filter(Boolean);
 
@@ -40,55 +40,60 @@ export function getAuth() {
     hooks: {
       before: createAuthMiddleware(async (ctx) => {
         const fields = {
-          '/sign-up/email': 'password',
-          '/change-password': 'newPassword',
-          '/reset-password': 'newPassword',
+          "/sign-up/email": "password",
+          "/change-password": "newPassword",
+          "/reset-password": "newPassword",
         };
         const field = fields[ctx.path];
         if (!field) return;
-        const password = String(ctx.body?.[field] || '');
-        if (password.length < 6 || !/[A-Z]/.test(password) || !/[a-z]/.test(password)) {
-          throw new APIError('BAD_REQUEST', {
-            message: 'Password needs at least 6 characters, one uppercase and one lowercase letter',
+        const password = String(ctx.body?.[field] || "");
+        if (
+          password.length < 6 ||
+          !/[A-Z]/.test(password) ||
+          !/[a-z]/.test(password)
+        ) {
+          throw new APIError("BAD_REQUEST", {
+            message:
+              "Password needs at least 6 characters, one uppercase and one lowercase letter",
           });
         }
       }),
     },
     user: {
-      modelName: 'users',
+      modelName: "users",
       additionalFields: {
         role: {
-          type: 'string',
+          type: "string",
           required: false,
-          defaultValue: 'user',
+          defaultValue: "user",
           input: true,
         },
         phone: {
-          type: 'string',
+          type: "string",
           required: false,
-          defaultValue: '',
+          defaultValue: "",
           input: true,
         },
         district: {
-          type: 'string',
+          type: "string",
           required: false,
-          defaultValue: '',
+          defaultValue: "",
           input: true,
         },
         address: {
-          type: 'string',
+          type: "string",
           required: false,
-          defaultValue: '',
+          defaultValue: "",
           input: true,
         },
         farmName: {
-          type: 'string',
+          type: "string",
           required: false,
-          defaultValue: '',
+          defaultValue: "",
           input: true,
         },
         isVerified: {
-          type: 'boolean',
+          type: "boolean",
           required: false,
           defaultValue: false,
           input: false,
@@ -100,20 +105,22 @@ export function getAuth() {
         update: {
           before: async (data) => {
             if (data.role !== undefined) {
-              throw new APIError('FORBIDDEN', { message: 'Role cannot be changed' });
+              throw new APIError("FORBIDDEN", {
+                message: "Role cannot be changed",
+              });
             }
           },
         },
         create: {
           before: async (user) => {
-            const safeRole =
-              user.role === 'operator' ? 'operator' : 'user';
+            const safeRole = user.role === "operator" ? "operator" : "user";
             return {
               data: {
                 ...user,
                 role: safeRole,
                 isVerified: false,
-                farmName: safeRole === 'operator' ? (user.farmName || '').trim() : '',
+                farmName:
+                  safeRole === "operator" ? (user.farmName || "").trim() : "",
               },
             };
           },
