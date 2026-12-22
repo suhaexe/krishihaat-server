@@ -30,7 +30,7 @@ export function getAuth() {
   authInstance = betterAuth({
     database: mongodbAdapter(db),
     secret: env.betterAuthSecret,
-    baseURL: env.serverUrl,
+    baseURL: process.env.BETTER_AUTH_URL || trustedOrigins[0] || env.serverUrl,
     trustedOrigins,
     emailAndPassword: {
       enabled: true,
